@@ -23,6 +23,8 @@ public class Main {
     LOD
     Occlusion
     Löcher Fix
+        -nicht nach avg coord
+        -nicht auf int casten
 
     Contours
 

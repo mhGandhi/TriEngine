@@ -20,6 +20,8 @@ public class Environment extends JPanel {
     Geometry pyramid;
     Geometry pillar;
 
+    Collection<Geometry> geo = new ArrayList<>();
+
     SetVector[] c = {
             SetVector.v(500,-100,-10),
             SetVector.v(500,100,-10),
@@ -35,13 +37,14 @@ public class Environment extends JPanel {
             addComponentListener(pAc);
             addMouseListener(pAc);
             addMouseWheelListener(pAc);
+            addKeyListener(pAc);
         }
 
         pyramid = new FileGeometry("pyramid");
         pillar = new Pillar(
-                Vec.v(0,0,200),
-                Vec.v(0,0,0),
-                15d,7
+                Vec.v(0,0,300),
+                Vec.v(0,0,100),
+                25d,7
         );
     }
 
@@ -68,7 +71,7 @@ public class Environment extends JPanel {
 
         if(projector instanceof SimpleProjector sp){
             cg.setColor(Color.MAGENTA);
-
+            cg.drawVector(SimpleProjector.VIEW_DIRECTION.scale(10000), Vec.o());
         }
 
         //todo draw temp round plane indicators
@@ -77,8 +80,9 @@ public class Environment extends JPanel {
     private List<Tri> makeTriangles(){
         List<Tri> triangles = new ArrayList<>();
 
-        //triangles.addAll(pyramid.getTriangles());
-        /*
+        triangles.addAll(pyramid.getTriangles());
+
+
         triangles.addAll(TriGen.strip(
                 c[0],c[1],c[2],c[3]
         ));
@@ -86,10 +90,13 @@ public class Environment extends JPanel {
                 Vec.v(150,50,150),
                 Vec.v(50,150,150),
                 Axis.Z
-        ));*/
+        ));
 
-        triangles.addAll(pillar.getTriangles());
+        //triangles.addAll(pillar.getTriangles());
 
+        for (Geometry geometry : geo){
+            triangles.addAll(geometry.getTriangles());
+        }
         /*
         triangles.addAll(Tri.t(
                 Vec.v(200,200,200),
@@ -97,12 +104,20 @@ public class Environment extends JPanel {
                 new UnstableVector(Vec.v(200,300,200),10d).v(),
                 Color.CYAN
         ));
-         */
+        */
 
 
         {//sort
             try {
-                triangles.sort(Comparator.comparingInt(triangle -> projector.project(triangle.avgCoordinate())[2]));
+                if(projector instanceof SimpleProjector){//todo verallgemeinern
+                    triangles.sort(Comparator.comparingInt(triangle -> Math.min(
+                            Math.min(projector.project(triangle.a)[2], projector.project(triangle.b)[2]),
+                            projector.project(triangle.c)[2]
+                    )));
+                }else{
+                    triangles.sort(Comparator.comparingInt(triangle -> projector.project(triangle.avgCoordinate())[2]));
+                }
+
             }catch(Exception e){
                 e.printStackTrace();
             }
@@ -111,7 +126,7 @@ public class Environment extends JPanel {
             for (int i = triangles.size() - 1; i > 0; i--) {
                 Tri t = triangles.get(i);
                 if (t.contains(projector.viewState.mousePos, projector)) {
-                    t.col = Color.red;
+                    t.col = new Color(255,0,0,128);
                     break;
                 }
             }
@@ -169,5 +184,20 @@ public class Environment extends JPanel {
 
         cg.fillPolygon(verts);
         cg.drawPolygon(verts);
+
+        /*
+        double sa = projector.project(t.a)[2];
+        double sb = projector.project(t.b)[2];
+        double sc = projector.project(t.c)[2];
+        if(sa>=sb&&sa>=sc){
+            cg.drawPoint(t.a);
+        }
+        if(sb>=sa&&sb>=sc){
+            cg.drawPoint(t.b);
+        }
+        if(sc>=sa&&sc>=sb){
+            cg.drawPoint(t.c);
+        }
+         */
     }
 }

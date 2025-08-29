@@ -1,11 +1,12 @@
 package com.triengine;
 
+import com.triengine.projectors.CameraProjector;
 import com.triengine.projectors.SimpleProjector;
 import com.triengine.projectors.viewstates.ViewState;
 
 import java.awt.event.*;
 
-public class ActionHandler implements MouseMotionListener, ComponentListener, MouseListener, MouseWheelListener, ActionListener {
+public class ActionHandler implements MouseMotionListener, ComponentListener, MouseListener, MouseWheelListener, ActionListener, KeyListener {
     private final ViewState viewState;
     private final App app;
 
@@ -47,6 +48,9 @@ public class ActionHandler implements MouseMotionListener, ComponentListener, Mo
             //System.out.println(svs.angleHorizontal);
             //System.out.println(svs.offSetY);
         }
+        if(viewState instanceof CameraProjector.CameraViewState cvs){
+            cvs.offX += e.getX()- lastPos[0];
+            cvs.offY += e.getY()- lastPos[1];        }
 
         if(currentMB==3){//todo temp for testt
             app.elevateC(e.getY()- lastPos[1]);
@@ -124,6 +128,66 @@ public class ActionHandler implements MouseMotionListener, ComponentListener, Mo
     }
     @Override
     public void mouseExited(MouseEvent e) {
+
+    }
+
+    /**
+     * Invoked when a key has been typed.
+     * See the class description for {@link KeyEvent} for a definition of
+     * a key typed event.
+     *
+     * @param e the event to be processed
+     */
+    @Override
+    public void keyTyped(KeyEvent e) {
+
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        if(viewState instanceof CameraProjector.CameraViewState camera){
+            float m = 10f;
+            switch (e.getKeyCode()){
+                default -> System.out.println(e.getKeyChar()+" - "+e.getKeyCode());
+                case 17 ->{//ctrl
+                    camera.offX-=m;
+                }
+                case 32 ->{//space
+                    camera.offX+=m;
+                }
+                case 87 ->{//w
+                    camera.offZ+=m;
+                }
+                case 65 ->{//a
+                    camera.offY-=m;
+                }
+                case 83 ->{//s
+                    camera.offZ-=m;
+                }
+                case 68 ->{//d
+                    camera.offY+=m;
+                }
+                case 69 ->{//e
+                    camera.setRotZ(camera.rotZ+1);
+                }
+                case 81 ->{//q
+                    camera.setRotZ(camera.rotZ-1);
+                }
+            }
+        }
+
+        app.repaint();
+    }
+
+    /**
+     * Invoked when a key has been released.
+     * See the class description for {@link KeyEvent} for a definition of
+     * a key released event.
+     *
+     * @param e the event to be processed
+     */
+    @Override
+    public void keyReleased(KeyEvent e) {
 
     }
 }

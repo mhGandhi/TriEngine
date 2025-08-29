@@ -44,7 +44,7 @@ public class SimpleProjector extends Projector{
 
         int rZ = 0;
 
-        rZ = (int)pSysPos.dot(VIEW_DIRECTION);
+        rZ = (int)(10000*pSysPos.dot(VIEW_DIRECTION));
 
         return new int[] {rX,rY,rZ};
     }

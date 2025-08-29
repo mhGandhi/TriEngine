@@ -1,5 +1,7 @@
 package com.triengine;
 
+import com.triengine.projectors.CameraProjector;
+import com.triengine.projectors.OrthogonalProjector;
 import com.triengine.projectors.Projector;
 import com.triengine.projectors.SimpleProjector;
 import com.triengine.vectors.SetVector;

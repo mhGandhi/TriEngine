@@ -65,7 +65,7 @@ public class Tri {
     }
 
     public static Collection<Tri> t(SetVector a, SetVector b, SetVector c, Color color) {
-        return Tri.t(a,b,c,25d, color);
+        return Tri.t(a,b,c,25000000d, color);
     }
 
     public static Collection<Tri> t(SetVector a, SetVector b, SetVector c){
